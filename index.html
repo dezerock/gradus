@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#04122b">
+
+<!-- iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Градус">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">>
 <meta charset="utf-8">
 <title>Градус - калькулятор опьянения и диагностика похмелья</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1280,6 +1289,12 @@ $("#hbtn").onclick=()=>{S.prepDone=0;save();render();window.scrollTo(0,0)};
 finBg();
 render();
 if(S.onb)tips();else onb();
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
 </script>
 </body>
 </html>
