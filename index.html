@@ -390,15 +390,18 @@ const PACKS={"bacardi-black": [500, 700, 1000], "morgan-black": [500, 700, 1000]
 const slug=i=>DR[i][8].split("/").pop().replace(/\.\w+$/,"");
 const packs=i=>(PACKS[slug(i)]||[DR[i][2]]).map(p=>Array.isArray(p)?p:[p,DR[i][1]]);
 const lit=ml=>String(+(ml/1000).toFixed(3)).replace(".",",")+" л";
+  /* имена файлов в папке pngs, если они отличаются от ключа напитка */
+const FILE={"stella-artois":"stella-3","jameson":"viski-jameson-irish-whiskey-0-7l","shake":"shake-bora"};
 function getImg(i){
   const c=S.customImgs;
-  return c[slug(i)]||c[DR[i][0]]||DR[i][8];
+  return c[slug(i)]||c[DR[i][0]]||"./pngs/"+(FILE[slug(i)]||slug(i))+".png";
 }
 /* фото ищутся по имени сами: в папках img, pngs или рядом с файлом сайта */
 window.imgFail=el=>{
   const m=el.getAttribute("src").match(/^\.\/(?:img\/|pngs\/)?([\w-]+)\.\w+$/);
   if(m){
-    const all=["img/","pngs/",""].flatMap(d=>["png","jpg","jpeg","webp"].map(e=>"./"+d+m[1]+"."+e));
+    const nm=FILE[m[1]]||m[1];
+    const all=["pngs/","img/",""].flatMap(d=>["png","jpg","jpeg","webp"].map(e=>"./"+d+nm+"."+e));
     const n=+(el.dataset.n||0)+1;
     if(n<all.length){el.dataset.n=n;el.src=all[n];return}
   }
