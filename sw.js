@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gradus-v10';
+const CACHE_NAME = 'gradus-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,11 +23,12 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Для HTML — сначала сеть (чтобы сразу прилетали обновления), при офлайне — кэш
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+
   const isHtml = e.request.mode === 'navigate' || e.request.url.endsWith('.html');
 
+  // HTML: сначала сеть (свежие обновления), офлайн — из кэша
   if (isHtml) {
     e.respondWith(
       fetch(e.request)
@@ -36,12 +37,15 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
           return res;
         })
-        .catch(() => caches.match(e.request))
+        .catch(() =>
+          caches.match(e.request, { ignoreSearch: true })
+            .then(r => r || caches.match('./index.html'))
+        )
     );
     return;
   }
 
-  // Для картинок и шрифтов — кэш с догрузкой
+  // Остальное: сначала кэш, если нет — сеть с сохранением
   e.respondWith(
     caches.match(e.request).then(cached => {
       return cached || fetch(e.request).then(res => {
