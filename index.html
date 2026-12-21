@@ -381,7 +381,7 @@ const LC=["var(--ok)","#46e07d","#6be38c","#a3e35a","var(--warn)","#ffa24a","#ff
 
 let S;try{S=JSON.parse(localStorage.getItem("grad_state_v3")||"null")}catch(e){}
 S=S||{w:75,sex:"m",food:"none",ago:4,water:0,start:"20:00",drinks:[],hist:[],tab:0,onb:0,selIdx:0,cat:"Все",customImgs:{}};
-S.age=Math.max(18,S.age||25);S.drinks=(S.drinks||[]).map(d=>({id:Math.random(),...d}));S.h=S.h||175;if(S.selIdx==null)S.selIdx=0;if(!S.cat)S.cat="Все";if(!S.customImgs)S.customImgs={};
+S.age=Math.max(18,S.age||25);S.drinks=(S.drinks||[]).map(d=>({id:Math.random(),...d}));S.h=S.h||175;if(S.selIdx==null)S.selIdx=0;if(!S.cat)S.cat="Все";S.customImgs={};
 if(S.ver!==4){if(S.ver===undefined&&S.onb)S.prepDone=1;S.tab=Math.min(2,Math.max(0,(S.tab||0)-(S.onb?1:0)));S.ver=4}
 if(S.prepDone==null)S.prepDone=0;
 
@@ -393,8 +393,7 @@ const lit=ml=>String(+(ml/1000).toFixed(3)).replace(".",",")+" л";
   /* имена файлов в папке pngs, если они отличаются от ключа напитка */
 const FILE={"stella-artois":"stella-3","jameson":"viski-jameson-irish-whiskey-0-7l","shake":"shake-bora"};
 function getImg(i){
-  const c=S.customImgs;
-  return c[slug(i)]||c[DR[i][0]]||"./pngs/"+(FILE[slug(i)]||slug(i))+".png";
+  return "./pngs/"+(FILE[slug(i)]||slug(i))+".png";
 }
 /* фото ищутся по имени сами: в папках img, pngs или рядом с файлом сайта */
 window.imgFail=el=>{
@@ -468,7 +467,7 @@ function dts(only){
     const dur=d.abv>=18?Math.max(3,Math.round(shotTime(p,cu+u)-shotTime(p,cu))):Math.max(3,Math.round(g/10*k*(p==="mid"?1+Math.min(1.5,.1*Math.max(0,cu-5)):1)));
     cu+=u;
     free=Math.max(free,t+dur);
-    return{...d,t,dur,carb:d.carb||["cola","tonic","energy"].includes(d.ch)?1:0};
+    const ix=DR.findIndex(x=>x[0]===d.name);\n    return{...d,img:ix>=0?getImg(ix):d.img,t,dur,carb:d.carb||["cola","tonic","energy"].includes(d.ch)?1:0};
   }).filter(d=>!(only&&d.pl)).sort((a,b)=>a.t-b.t);
 }
 /* берём то, что сильнее замедляет всасывание: еда до или закуска во время */
@@ -669,7 +668,6 @@ function openSheet(i){
     <div class="step">Это…</div>${segHtml("shpl",{d:"Уже пью",p:"Только планирую"},"d")}
     <details><summary>Указать время (необязательно)</summary><input type="time" id="sht"></details>
     <button type="button" class="pri" id="sha">Добавить</button>
-    <label class="fine upl2">Заменить фото<input type="file" accept="image/*" id="shf" hidden></label>
   </div>`;
   document.body.appendChild(w);document.body.style.overflow="hidden";
   const q=s=>w.querySelector(s),shm=q("#shm"),shr=q("#shr");
@@ -699,10 +697,6 @@ function openSheet(i){
   shm.oninput=()=>{ml=+shm.value;upd("m")};
   w.querySelectorAll("#shpl button").forEach(b=>b.onclick=()=>{pl=b.dataset.k==="p";w.querySelectorAll("#shpl button").forEach(x=>x.classList.toggle("on",x===b))});
   q("#shx").onclick=close;w.onclick=e=>{if(e.target===w)close()};
-  q("#shf").onchange=async e=>{
-    const file=e.target.files[0];if(!file)return;
-    try{S.customImgs[slug(i)]=await shrink(file);keep();close();render()}catch(err){alert("Этот файл не открылся как картинка.")}
-  };
   q("#sha").onclick=()=>{
     S.drinks.push({id:Date.now()+Math.random(),pl,name:d[0],ml,abv:p[1],cong:d[3],sugar:d[4],carb:d[5],dark:d[6],cat:d[7],img:getImg(i),time:q("#sht").value,ch,chml:chml()});
     save();close();render();
