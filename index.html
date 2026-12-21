@@ -467,7 +467,8 @@ function dts(only){
     const dur=d.abv>=18?Math.max(3,Math.round(shotTime(p,cu+u)-shotTime(p,cu))):Math.max(3,Math.round(g/10*k*(p==="mid"?1+Math.min(1.5,.1*Math.max(0,cu-5)):1)));
     cu+=u;
     free=Math.max(free,t+dur);
-    const ix=DR.findIndex(x=>x[0]===d.name);\n    return{...d,img:ix>=0?getImg(ix):d.img,t,dur,carb:d.carb||["cola","tonic","energy"].includes(d.ch)?1:0};
+    const ix=DR.findIndex(x=>x[0]===d.name);
+    return{...d,img:ix>=0?getImg(ix):d.img,t,dur,carb:d.carb||["cola","tonic","energy"].includes(d.ch)?1:0};
   }).filter(d=>!(only&&d.pl)).sort((a,b)=>a.t-b.t);
 }
 /* берём то, что сильнее замедляет всасывание: еда до или закуска во время */
