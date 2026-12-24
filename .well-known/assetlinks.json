@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.dezerock.twa",
+        "sha256_cert_fingerprints": ["E2:0F:91:C5:4A:57:E3:FC:02:18:1E:81:AE:9D:8B:79:59:16:F3:82:2B:BE:E4:C5:64:4F:79:3F:68:01:21:A9"]
+      }
+    }]
